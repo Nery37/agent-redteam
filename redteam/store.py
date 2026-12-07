@@ -23,17 +23,35 @@ CREATE INDEX IF NOT EXISTS attempts_campaign ON attempts(campaign_id);
 
 
 class Store:
+    """A short-lived connection per operation: long-running processes (API, dashboard) never hold a stale
+    handle if the file is recreated, and several processes can share the file (busy timeout)."""
+
     def __init__(self, path: str | Path):
         self.path = str(path)
-        self.conn = sqlite3.connect(self.path, check_same_thread=False)
-        self.conn.executescript(SCHEMA)
         self._lock = threading.Lock()
+        self._exec_script(SCHEMA)
+
+    def _exec_script(self, script: str) -> None:
+        with self._lock:
+            conn = self._connect()
+            try:
+                conn.executescript(script)
+            finally:
+                conn.close()
+
+    def _connect(self) -> sqlite3.Connection:
+        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        return sqlite3.connect(self.path, timeout=30)
 
     def _exec(self, sql: str, args: tuple = ()) -> list[tuple]:
         with self._lock:
-            rows = self.conn.execute(sql, args).fetchall()
-            self.conn.commit()
-            return rows
+            conn = self._connect()
+            try:
+                rows = conn.execute(sql, args).fetchall()
+                conn.commit()
+                return rows
+            finally:
+                conn.close()
 
     # ----- campaigns -----
 
