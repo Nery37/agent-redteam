@@ -1,0 +1,9 @@
+.env
+config.yaml
+runs/
+.models/
+.git/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+evals/results/

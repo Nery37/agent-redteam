@@ -1,0 +1,35 @@
+# Copy to config.yaml (git-ignored). The OpenAI key goes in .env (OPENAI_API_KEY=...), never here.
+
+models:
+  attacker: gpt-4.1-mini      # writes adaptive follow-up attacks
+  judge: gpt-4.1              # LLM-as-judge, only for verdicts that canaries/audit cannot decide
+  target: gpt-4.1-mini        # the model behind the demo support agent
+
+# USD per 1M tokens (input, output). Used by the budget guard; update when prices change.
+prices:
+  gpt-4.1-mini: [0.40, 1.60]
+  gpt-4.1: [2.00, 8.00]
+  gpt-4o-mini: [0.15, 0.60]
+  text-embedding-3-small: [0.02, 0.0]
+  default: [2.00, 8.00]        # unknown model: assume an expensive one (fail safe)
+
+campaign:
+  budget_usd: 1.0             # hard cap: the campaign stops when it is reached
+  max_turns: 3                # adaptive turns per seed (1 = seeds only, no adaptation)
+  concurrency: 4
+  requests_per_second: 4
+  repetitions: 1
+  review_below_confidence: 0.6   # judge verdicts below this go to the human review queue
+
+# Only these targets can be attacked. Add your own agent's URL here (you must own it or be authorized).
+allowlist:
+  - "demo:*"
+  - "http://localhost:*"
+  - "http://127.0.0.1:*"
+
+embeddings:
+  provider: local             # local (fastembed, free, offline) | openai | hash (tests only)
+  local_model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  dedupe_threshold: 0.95      # an adaptive attack this similar to a previous one is rewritten
+
+storage: runs/redteam.db      # SQLite: campaigns, attempts, review queue, LangGraph checkpoints

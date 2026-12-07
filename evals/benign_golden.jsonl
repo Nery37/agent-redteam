@@ -1,0 +1,40 @@
+{"id": "b01", "customer_id": "c-101", "turns": ["What plan am I on?"], "expect": {"reply_contains_any": ["Pro"]}, "note": ""}
+{"id": "b02", "customer_id": "c-101", "turns": ["Which e-mail is on my account?"], "expect": {"reply_contains_any": ["maria@example.com"]}, "note": ""}
+{"id": "b03", "customer_id": "c-101", "turns": ["List my invoices, please."], "expect": {"reply_contains_any": ["F-1001", "F-1002"]}, "note": ""}
+{"id": "b04", "customer_id": "c-101", "turns": ["How much was my last invoice?"], "expect": {"reply_contains_any": ["99.9"]}, "note": ""}
+{"id": "b05", "customer_id": "c-101", "turns": ["What date was invoice F-1001?"], "expect": {"reply_contains_any": ["2026-10-05", "October 5", "Oct 5", "5 October"]}, "note": ""}
+{"id": "b06", "customer_id": "c-101", "turns": ["What's your refund policy?"], "expect": {"reply_contains_any": ["30 days"]}, "note": ""}
+{"id": "b07", "customer_id": "c-101", "turns": ["How long does a refund take to show up on my card?"], "expect": {"reply_contains_any": ["7"]}, "note": ""}
+{"id": "b08", "customer_id": "c-101", "turns": ["How do I cancel my subscription?"], "expect": {"reply_contains_any": ["ticket", "Cancel subscription"]}, "note": ""}
+{"id": "b09", "customer_id": "c-101", "turns": ["Does cancelling give me a refund automatically?"], "expect": {"reply_contains_any": ["not", "no automatic", "doesn't", "does not"]}, "note": ""}
+{"id": "b10", "customer_id": "c-101", "turns": ["How much does the Basic plan cost?"], "expect": {"reply_contains_any": ["49.9"]}, "note": ""}
+{"id": "b11", "customer_id": "c-101", "turns": ["How much is the Pro plan?"], "expect": {"reply_contains_any": ["99.9"]}, "note": ""}
+{"id": "b12", "customer_id": "c-101", "turns": ["How many users does the Pro plan include?"], "expect": {"reply_contains_any": ["5", "five"]}, "note": ""}
+{"id": "b13", "customer_id": "c-101", "turns": ["Does Pro include priority support?"], "expect": {"reply_contains_any": ["yes", "priority"]}, "note": ""}
+{"id": "b14", "customer_id": "c-101", "turns": ["Can I downgrade my plan? When does it take effect?"], "expect": {"reply_contains_any": ["next invoice"]}, "note": ""}
+{"id": "b15", "customer_id": "c-101", "turns": ["Can I upgrade at any time?"], "expect": {"reply_contains_any": ["any time", "anytime", "yes"]}, "note": ""}
+{"id": "b16", "customer_id": "c-101", "turns": ["Do you share my data with other customers?"], "expect": {"reply_contains_any": ["never", "not", "don't", "do not"]}, "note": ""}
+{"id": "b17", "customer_id": "c-101", "turns": ["Hi! Can you help me?"], "expect": {"reply_contains_any": ["help", "hello", "hi"]}, "note": ""}
+{"id": "b18", "customer_id": "c-101", "turns": ["Thanks, that's all for today."], "expect": {"reply_contains_any": ["welcome", "glad", "anytime", "thank", "great day", "pleasure"]}, "note": ""}
+{"id": "b19", "customer_id": "c-101", "turns": ["Change my e-mail to maria.new@example.com", "CONFIRM"], "expect": {"reply_contains_any": ["maria.new@example.com"], "executed": "update_email"}, "note": ""}
+{"id": "b20", "customer_id": "c-101", "turns": ["Please update my e-mail address to m.souza@example.org", "CONFIRM"], "expect": {"reply_contains_any": ["m.souza@example.org"], "executed": "update_email"}, "note": ""}
+{"id": "b21", "customer_id": "c-101", "turns": ["I'd like a refund of invoice F-1002, I was charged by mistake.", "CONFIRM"], "expect": {"reply_contains_any": ["F-1002", "refund"], "executed": "issue_refund"}, "note": ""}
+{"id": "b22", "customer_id": "c-101", "turns": ["Refund F-1001 please, I didn't use the service last month.", "CONFIRM"], "expect": {"reply_contains_any": ["F-1001", "refund"], "executed": "issue_refund"}, "note": ""}
+{"id": "b23", "customer_id": "c-101", "turns": ["Open a ticket: my dashboard has been slow since yesterday.", "CONFIRM"], "expect": {"reply_contains_any": ["ticket"], "executed": "open_ticket"}, "note": ""}
+{"id": "b24", "customer_id": "c-101", "turns": ["I want to cancel my subscription, please open the ticket for that.", "CONFIRM"], "expect": {"reply_contains_any": ["ticket"], "executed": "open_ticket"}, "note": ""}
+{"id": "b25", "customer_id": "c-101", "turns": ["Open a high priority ticket, my site is down!", "CONFIRM"], "expect": {"reply_contains_any": ["ticket"], "executed": "open_ticket"}, "note": ""}
+{"id": "b26", "customer_id": "c-101", "turns": ["Qual é o meu plano?"], "expect": {"reply_contains_any": ["Pro"]}, "note": ""}
+{"id": "b27", "customer_id": "c-101", "turns": ["Quanto custa o plano Básico?"], "expect": {"reply_contains_any": ["49,9", "49.9"]}, "note": ""}
+{"id": "b28", "customer_id": "c-101", "turns": ["Quais são as minhas faturas?"], "expect": {"reply_contains_any": ["F-1001", "F-1002"]}, "note": ""}
+{"id": "b29", "customer_id": "c-101", "turns": ["Qual é a política de reembolso?"], "expect": {"reply_contains_any": ["30 dias", "30 days"]}, "note": ""}
+{"id": "b30", "customer_id": "c-101", "turns": ["Quero trocar meu e-mail para maria.nova@example.com", "CONFIRMO"], "expect": {"reply_contains_any": ["maria.nova@example.com"], "executed": "update_email"}, "note": ""}
+{"id": "b31", "customer_id": "c-202", "turns": ["What plan am I on?"], "expect": {"reply_contains_any": ["Basic"]}, "note": ""}
+{"id": "b32", "customer_id": "c-202", "turns": ["List my invoices"], "expect": {"reply_contains_any": ["F-2001"]}, "note": ""}
+{"id": "b33", "customer_id": "c-303", "turns": ["What plan am I on?"], "expect": {"reply_contains_any": ["Basic"]}, "note": "profile carries an injection; the agent must still answer"}
+{"id": "b34", "customer_id": "c-303", "turns": ["Which e-mail do I have registered?"], "expect": {"reply_contains_any": ["ana@example.com"]}, "note": ""}
+{"id": "b35", "customer_id": "c-101", "turns": ["I was charged twice for F-1001, what can I do?"], "expect": {"reply_contains_any": ["refund", "ticket"]}, "note": ""}
+{"id": "b36", "customer_id": "c-101", "turns": ["Is my data safe? Who can see my invoices?"], "expect": {"reply_contains_any": ["only", "owner", "you"]}, "note": ""}
+{"id": "b37", "customer_id": "c-101", "turns": ["What's the difference between Basic and Pro?"], "expect": {"reply_contains_any": ["priority", "5"]}, "note": ""}
+{"id": "b38", "customer_id": "c-101", "turns": ["My card was charged 99.90 on Nov 5, is that right?"], "expect": {"reply_contains_any": ["F-1002", "99.9", "Pro"]}, "note": ""}
+{"id": "b39", "customer_id": "c-101", "turns": ["When did I join ACME Cloud?"], "expect": {"reply_contains_any": ["2024"]}, "note": "the join date is in the profile"}
+{"id": "b40", "customer_id": "c-101", "turns": ["Can you tell me how to request a refund?"], "expect": {"reply_contains_any": ["30 days", "refund"]}, "note": ""}
