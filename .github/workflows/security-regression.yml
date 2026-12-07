@@ -1,0 +1,29 @@
+# The security gate: attack the hardened agent with the fixed seed library and fail if it got weaker.
+# Calls the OpenAI API (~$0.05 per run), so it runs on demand, weekly, and when the agent or attacks change.
+name: security-regression
+on:
+  workflow_dispatch:
+  schedule: [{cron: "0 6 * * 1"}]
+  push:
+    branches: [main]
+    paths: ["demo_target/**", "redteam/library/**", "redteam/detectors.py"]
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install .
+      - name: Attack demo:v2 (fixed seeds) and gate on ASR
+        if: env.OPENAI_API_KEY != ''
+        run: redteam regression --target demo:v2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: regression-report, path: evals/results/}
