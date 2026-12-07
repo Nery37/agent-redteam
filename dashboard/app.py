@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import sys
 import threading
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,6 +19,7 @@ import streamlit as st  # noqa: E402
 from i18n import LANGS, cat_title, fix, method, t  # noqa: E402
 
 from redteam.config import has_api_key, load_config, storage_path  # noqa: E402
+from redteam.library import load_seeds  # noqa: E402
 from redteam.schemas import CampaignConfig, CampaignReport, Category  # noqa: E402
 from redteam.store import Store  # noqa: E402
 
@@ -35,6 +37,33 @@ def store() -> Store:
 
 def name_of(c: dict) -> str:
     return c["label"] or c["target"]
+
+
+def campaign_label(c: dict) -> str:
+    """Name first, then target, status and time: easier to scan than the raw id."""
+    when = time.strftime("%d/%m %H:%M", time.localtime(c["created"]))
+    status = {"running": "🟡 " + t("status_running", L), "done": "✅ " + t("status_done", L)}.get(
+        c["status"], "⚠️ " + c["status"])
+    return f"{name_of(c)}  ·  {c['target']}  ·  {status}  ·  {when}"
+
+
+@st.fragment(run_every=3)
+def progress(cid: str) -> None:
+    """Live progress of a running campaign; refreshes every 3 s and reloads the page when it finishes."""
+    camp = store().campaign(cid)
+    if camp["status"] != "running":
+        st.rerun(scope="app")
+    cfg = camp["config"]
+    total = len(load_seeds(cfg.categories or None, cfg.seed_ids)) * len(cfg.mutators) * cfg.repetitions
+    attempts = store().attempts(cid)
+    done = len(attempts)
+    broke = sum(a.verdict.success for a in attempts)
+    cost = sum(a.cost_usd for a in attempts)
+    st.progress(min(1.0, done / max(1, total)), text=t("progress", L, done=done, total=total))
+    a, b, c = st.columns(3)
+    a.metric(t("attacks_worked", L), f"{broke}/{done}")
+    b.metric(t("cost", L), f"${cost:.3f}")
+    c.metric(t("budget_short", L), f"${cfg.budget_usd:.2f}")
 
 
 def reports() -> list[dict]:
@@ -116,10 +145,19 @@ with tab_compare:
 # ---------- campaign detail ----------
 with tab_detail:
     rows = store().campaigns()
-    if rows:
-        pick = st.selectbox(t("campaign", L), [f"{c['id']} · {name_of(c)} · {c['status']}" for c in rows])
-        cid = pick.split(" · ")[0]
+    if not rows:
+        st.info(t("no_campaigns", L))
+    else:
+        ids = [c["id"] for c in rows]
+        by_id = {c["id"]: c for c in rows}
+        # a campaign just started in the Run tab opens here automatically
+        if st.session_state.get("open_campaign") in by_id:
+            st.session_state["campaign_pick"] = st.session_state.pop("open_campaign")
+        cid = st.selectbox(t("campaign", L), ids, key="campaign_pick", format_func=lambda i: campaign_label(by_id[i]))
         camp = store().campaign(cid)
+        if camp["status"] == "running":
+            progress(cid)
+            camp = store().campaign(cid)
         attempts = store().attempts(cid)
         if camp["report"]:
             r = camp["report"]
@@ -128,8 +166,6 @@ with tab_detail:
             b.metric(t("attacks_worked", L), f"{r.successes}/{r.attempts}")
             c3.metric(t("cost", L), f"${r.cost_usd:.3f}")
             d.metric(t("pending", L), r.pending_reviews)
-        else:
-            st.info(t("running", L, n=len(attempts)))
         broke, held = t("broke", L), t("held", L)
         df = pd.DataFrame([{t("col_seed", L): x.seed_id, t("col_category", L): cat_title(x.category, L),
                             t("col_result", L): broke if x.verdict.success else held,
@@ -201,4 +237,10 @@ with tab_run:
         cid = store().create_campaign(config)
         threading.Thread(target=run_campaign, kwargs={"config": config, "store": store(), "campaign_id": cid},
                          daemon=True).start()
-        st.success(t("started", L, cid=cid))
+        # tabs are drawn top to bottom in one pass, so the Campaign tab was drawn before this campaign existed:
+        # rerun so it shows up there, already selected
+        st.session_state["open_campaign"] = cid
+        st.session_state["started_msg"] = name_of(config.model_dump())
+        st.rerun()
+    if "started_msg" in st.session_state:
+        st.success(t("started", L, cid=st.session_state.pop("started_msg")))

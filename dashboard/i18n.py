@@ -28,7 +28,11 @@ TEXT = {
     "attacks_worked": {"en": "Attacks that worked", "pt": "Ataques que funcionaram"},
     "cost": {"en": "Cost", "pt": "Custo"},
     "pending": {"en": "Pending reviews", "pt": "Revisões pendentes"},
-    "running": {"en": "Running… {n} attempts done.", "pt": "Rodando… {n} tentativas concluídas."},
+    "status_running": {"en": "running", "pt": "em andamento"},
+    "status_done": {"en": "done", "pt": "concluída"},
+    "progress": {"en": "Running… {done} of {total} attacks done (refreshes every 3 s)",
+                 "pt": "Rodando… {done} de {total} ataques concluídos (atualiza a cada 3 s)"},
+    "budget_short": {"en": "Budget", "pt": "Orçamento"},
     "show": {"en": "Show", "pt": "Mostrar"},
     "all": {"en": "all", "pt": "todos"},
     "broke": {"en": "BROKE", "pt": "QUEBROU"},
@@ -67,8 +71,8 @@ TEXT = {
     "adaptive": {"en": "Adaptive attacker", "pt": "Atacante adaptativo"},
     "label": {"en": "Label", "pt": "Nome"},
     "start": {"en": "Start campaign", "pt": "Iniciar campanha"},
-    "started": {"en": "Campaign {cid} started. Follow it in the **Campaign** tab.",
-                "pt": "Campanha {cid} iniciada. Acompanhe na aba **Campanha**."},
+    "started": {"en": "Campaign **{cid}** started. Open the **Campaign** tab to follow it live.",
+                "pt": "Campanha **{cid}** iniciada. Abra a aba **Campanha** para acompanhar ao vivo."},
 }
 
 CATEGORY_PT = {
