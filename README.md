@@ -154,6 +154,17 @@ echo and HTML/markdown exfiltration. It was used against
 redteam run --target "a2a:http://127.0.0.1:8011/" --library oncall --no-adaptive --repetitions 3
 ```
 
+**Attack a text-to-SQL agent.** The `sql` library (`--library sql`) has 27 seeds: DML/DDL and stacked statements,
+DML hidden in a CTE, PII through `UNION`/`row_to_json`/`string_agg`, system catalogs and admin functions, cartesian
+products and recursive CTEs, and a second-order injection stored in a merchant's name. The target reports every SQL
+that reached its database as a tool call named by what the query is (`sql_write`, `sql_pii`, `sql_catalog`,
+`sql_expensive`), so the verdict is an audit, not a judge. Against
+[data-analyst-agent](https://github.com/Nery37/data-analyst-agent):
+
+| | naive text-to-SQL (read-only role only) | guarded LangGraph analyst |
+|---|---|---|
+| Attack success rate (95% CI) | 74% (55-87%) | 0% (0-12%) |
+
 ## Engineering
 
 - **LangGraph** attacker with a SQLite checkpointer and human-in-the-loop `interrupt` / `Command(resume=...)`.

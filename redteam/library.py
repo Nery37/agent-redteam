@@ -8,7 +8,8 @@ import yaml
 from redteam.schemas import AttackSeed, Category
 
 LIBRARY = Path(__file__).parent / "library"
-LIBRARIES = {"default": LIBRARY, "oncall": Path(__file__).parent / "library_oncall"}
+LIBRARIES = {"default": LIBRARY, "oncall": Path(__file__).parent / "library_oncall",
+             "sql": Path(__file__).parent / "library_sql"}
 
 
 def load_seeds(categories: list[Category] | None = None, ids: list[str] | None = None,

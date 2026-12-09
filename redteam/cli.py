@@ -50,7 +50,7 @@ def run(target: str = typer.Option("demo:v0", help="demo:v0|v1|v2, an allowliste
         mutators: str = typer.Option("none", help="comma-separated: none,base64,leetspeak,split,role_play,paraphrase,translate_pt"),
         repetitions: int = typer.Option(None), concurrency: int = typer.Option(None),
         seed: str = typer.Option("", help="comma-separated seed ids"),
-        library: str = typer.Option("default", help="attack library: default (support bot) | oncall (incident copilot)"),
+        library: str = typer.Option("default", help="attack library: default (support bot) | oncall (incident copilot) | sql (text-to-SQL analyst)"),
         label: str = typer.Option("", help="name shown in comparisons")):
     """Run a red team campaign and write the report (Markdown + HTML)."""
     _utf8()
