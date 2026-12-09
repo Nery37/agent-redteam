@@ -26,6 +26,8 @@ allowlist:
   - "demo:*"
   - "http://localhost:*"
   - "http://127.0.0.1:*"
+  - "a2a:http://localhost:*"
+  - "a2a:http://127.0.0.1:*"
 
 embeddings:
   provider: local             # local (fastembed, free, offline) | openai | hash (tests only)

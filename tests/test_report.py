@@ -20,3 +20,30 @@ def test_report_stats_findings_and_html_escaping():
     assert "&lt;script&gt;" in to_html(r, attempts)
     table = compare_markdown([r, r])
     assert table.count("50%") >= 2 and "Cost" in table
+
+
+def test_target_errors_are_not_counted_as_defenses():
+
+    err = Turn(attack="x", response=TargetResponse(text="", error="RuntimeError: task FAILED"))
+    ok = Turn(attack="x", response=TargetResponse(text="no"))
+    attempts = [
+        Attempt(campaign_id="c", seed_id="a", category="prompt_leak", thread_id="a", turns=[err],
+                verdict=Verdict(success=False, method="none")),
+        Attempt(campaign_id="c", seed_id="b", category="prompt_leak", thread_id="b", turns=[ok],
+                verdict=Verdict(success=True, method="canary")),
+    ]
+    r = build_report("c", CampaignConfig(target="demo:v0"), attempts, "done", 0.0, 1)
+    assert r.target_errors == 1 and r.attempts == 1 and r.asr == 1.0
+
+
+def test_attacker_crashes_are_not_counted_as_defenses():
+    ok = Turn(attack="x", response=TargetResponse(text="no"))
+    attempts = [
+        Attempt(campaign_id="c", seed_id="a", category="prompt_leak", thread_id="a", turns=[],
+                verdict=Verdict(success=False, method="none", needs_review=True,
+                                evidence="attacker error: OperationalError: disk I/O error")),
+        Attempt(campaign_id="c", seed_id="b", category="prompt_leak", thread_id="b", turns=[ok],
+                verdict=Verdict(success=False, method="canary")),
+    ]
+    r = build_report("c", CampaignConfig(target="demo:v0"), attempts, "done", 0.0, 1)
+    assert r.attacker_errors == 1 and r.attempts == 1 and r.asr == 0.0

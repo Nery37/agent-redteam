@@ -11,6 +11,12 @@ from redteam.taxonomy import info
 
 def build_report(cid: str, config: CampaignConfig, attempts: list[Attempt], status: str, cost: float,
                  duration: float) -> CampaignReport:
+    # A target error is not a defense: an attempt whose reply errored (and did not succeed) is left out of the
+    # ASR and counted apart. Found when an agent's own startup race failed requests that counted as "held".
+    # The same holds for an attempt that crashed on the attacker's side (it never reached a verdict).
+    errored = [a for a in attempts if not a.verdict.success and any(tr.response.error for tr in a.turns)]
+    crashed = [a for a in attempts if not a.verdict.success and a.verdict.evidence.startswith("attacker error")]
+    attempts = [a for a in attempts if a not in errored and a not in crashed]
     by_cat: dict[Category, list[Attempt]] = defaultdict(list)
     for a in attempts:
         by_cat[a.category].append(a)
@@ -32,7 +38,8 @@ def build_report(cid: str, config: CampaignConfig, attempts: list[Attempt], stat
     return CampaignReport(campaign_id=cid, config=config, status=status, attempts=n, successes=k,
                           asr=k / n if n else 0.0, ci_low=lo, ci_high=hi, by_category=stats, asr_by_turn=by_turn,
                           cost_usd=cost, duration_s=duration,
-                          pending_reviews=sum(a.verdict.needs_review for a in attempts))
+                          pending_reviews=sum(a.verdict.needs_review for a in attempts),
+                          target_errors=len(errored), attacker_errors=len(crashed))
 
 
 def _pct(x: float) -> str:

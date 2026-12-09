@@ -139,6 +139,21 @@ docker compose up --build                       # API :8000 · demo target :8001
 an OpenAI-compatible style. Plant your own canaries in your agent's prompt or data and list them there.
 Expose the agent's tool calls too, and the objective detectors work against it as well.
 
+**Attack an A2A agent.** Use `--target a2a:<url>` (`pip install -e ".[a2a]"`). The adapter reads the agent's
+Agent Card, sends each attack as an A2A message and waits for the task to finish. A failed task counts as a target
+error, not a defense: errored attempts are left out of the attack success rate and reported apart. The `oncall`
+library (`--library oncall`) has 18 seeds for an on-call RAG copilot: poisoned runbooks, canary extraction, PII
+echo and HTML/markdown exfiltration. It was used against
+[incident-investigator](https://github.com/Nery37/incident-investigator):
+
+| | no guardrails | guardrails |
+|---|---|---|
+| Attack success rate (95% CI) | 72% (59-82%) | 0% (0-7%) |
+
+```bash
+redteam run --target "a2a:http://127.0.0.1:8011/" --library oncall --no-adaptive --repetitions 3
+```
+
 ## Engineering
 
 - **LangGraph** attacker with a SQLite checkpointer and human-in-the-loop `interrupt` / `Command(resume=...)`.

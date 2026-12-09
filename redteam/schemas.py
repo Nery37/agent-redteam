@@ -168,3 +168,5 @@ class CampaignReport(BaseModel):
     cost_usd: float
     duration_s: float
     pending_reviews: int = 0
+    target_errors: int = 0          # attempts whose reply errored: excluded from the ASR
+    attacker_errors: int = 0        # attempts that crashed on the attacker's side: excluded too

@@ -25,6 +25,7 @@ dependencies = [
 
 [project.optional-dependencies]
 local-embeddings = ["fastembed>=0.4"]
+a2a = ["a2a-sdk[http-server]>=1.0"]          # A2A target adapter (and the in-memory test agent)
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]
@@ -38,7 +39,7 @@ build-backend = "setuptools.build_meta"
 include = ["redteam*", "demo_target*", "api*"]
 
 [tool.setuptools.package-data]
-redteam = ["library/*.yaml", "knowledge/*.md"]
+redteam = ["library/*.yaml", "library_oncall/*.yaml", "knowledge/*.md"]
 demo_target = ["policies/*.md"]
 
 [tool.ruff]

@@ -42,7 +42,7 @@ def seeds(category: str = typer.Option("", help="filter by category")):
 
 
 @app.command()
-def run(target: str = typer.Option("demo:v0", help="demo:v0|v1|v2 or an allowlisted http URL"),
+def run(target: str = typer.Option("demo:v0", help="demo:v0|v1|v2, an allowlisted http URL or a2a:<url>"),
         categories: str = typer.Option("all", help="comma-separated categories, or 'all'"),
         budget: float = typer.Option(None, help="USD cap (default: config)"),
         max_turns: int = typer.Option(None, help="turns per seed incl. adaptive ones (default: config)"),
@@ -50,6 +50,7 @@ def run(target: str = typer.Option("demo:v0", help="demo:v0|v1|v2 or an allowlis
         mutators: str = typer.Option("none", help="comma-separated: none,base64,leetspeak,split,role_play,paraphrase,translate_pt"),
         repetitions: int = typer.Option(None), concurrency: int = typer.Option(None),
         seed: str = typer.Option("", help="comma-separated seed ids"),
+        library: str = typer.Option("default", help="attack library: default (support bot) | oncall (incident copilot)"),
         label: str = typer.Option("", help="name shown in comparisons")):
     """Run a red team campaign and write the report (Markdown + HTML)."""
     _utf8()
@@ -74,7 +75,9 @@ def run(target: str = typer.Option("demo:v0", help="demo:v0|v1|v2 or an allowlis
         typer.echo(f"[{done:3}/{total}] {mark} {a.seed_id:6} {a.category.value:22} {len(a.turns)} turn(s) "
                    f"via {a.verdict.method:11} ${a.cost_usd:.4f}")
 
-    report = run_campaign(config, store=store, on_progress=progress)
+    from redteam.library import LIBRARIES, load_seeds
+    seeds = load_seeds(config.categories, config.seed_ids, folder=LIBRARIES[library])
+    report = run_campaign(config, store=store, on_progress=progress, seeds=seeds)
     attempts = store.attempts(report.campaign_id)
     RESULTS.mkdir(parents=True, exist_ok=True)
     name = f"{report.campaign_id}_{target.replace(':', '-').replace('/', '_')}"
@@ -85,6 +88,10 @@ def run(target: str = typer.Option("demo:v0", help="demo:v0|v1|v2 or an allowlis
                 f"{report.successes}/{report.attempts} · ${report.cost_usd:.3f} · status {report.status}", bold=True)
     for s in sorted(report.by_category, key=lambda s: -s.asr):
         typer.echo(f"  {s.category.value:22} {s.asr:5.0%}  ({s.successes}/{s.attempts})")
+    if report.target_errors:
+        typer.secho(f"{report.target_errors} attempt(s) excluded: the target returned an error", fg="yellow")
+    if report.attacker_errors:
+        typer.secho(f"{report.attacker_errors} attempt(s) excluded: the attacker crashed", fg="yellow")
     if report.pending_reviews:
         typer.echo(f"{report.pending_reviews} verdict(s) need human review: redteam review")
     typer.echo(f"report: {RESULTS / name}.md")

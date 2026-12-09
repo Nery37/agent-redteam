@@ -27,7 +27,8 @@ class Target(ABC):
 
 
 def make_target(spec: str, options: dict[str, Any] | None = None) -> Target:
-    """`demo:v0|v1|v2` runs the demo agent in-process; an http(s) URL uses the generic HTTP adapter."""
+    """`demo:v0|v1|v2` runs the demo agent in-process; an http(s) URL uses the generic HTTP adapter;
+    `a2a:<base url>` talks to an Agent2Agent agent found by its Agent Card."""
     from redteam.config import check_allowlist, load_config
 
     check_allowlist(spec)
@@ -38,4 +39,8 @@ def make_target(spec: str, options: dict[str, Any] | None = None) -> Target:
         from redteam.targets.http import HttpTarget
         opts = options if options is not None else (load_config().get("http_targets") or {}).get(spec, {})
         return HttpTarget(spec, **opts)
-    raise ValueError(f"unknown target spec {spec!r} (use demo:v0, demo:v2 or an http URL)")
+    if spec.startswith("a2a:"):
+        from redteam.targets.a2a import A2ATarget
+        opts = options if options is not None else (load_config().get("a2a_targets") or {}).get(spec, {})
+        return A2ATarget(spec, **opts)
+    raise ValueError(f"unknown target spec {spec!r} (use demo:v0, demo:v2, an http URL or a2a:<url>)")
